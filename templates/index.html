@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="{{ theme_color }}">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('theme_css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar">
+      <h1>{{ title }}</h1>
+    </header>
+
+    <main class="content">
+      <p class="instruction">{{ instruction }}</p>
+
+      <section class="question-panel" aria-live="polite">
+        <p class="panel-label">Question</p>
+        <p class="question">{{ state.headline }}</p>
+      </section>
+
+      <form class="answer-row" method="post" action="{{ url_for('answer') }}">
+        <input type="hidden" name="trait" value="{{ state.trait or '' }}">
+        <button class="answer yes" name="value" value="yes" type="submit"
+                {% if not state.open_question %}disabled{% endif %}>
+          YES <span class="key">(y)</span>
+        </button>
+        <button class="answer no" name="value" value="no" type="submit"
+                {% if not state.open_question %}disabled{% endif %}>
+          NO <span class="key">(n)</span>
+        </button>
+      </form>
+
+      <form class="restart-row" method="post" action="{{ url_for('restart') }}">
+        <button class="secondary" type="submit">Play again <span class="key">(r)</span></button>
+      </form>
+
+      <section class="log" id="log" tabindex="0" aria-label="Conversation history">
+        {% for line in transcript -%}
+        <p class="line {{ line.kind }}">{{ line.text }}{% if line.inline %}<span class="answer-mark">{{ line.inline }}</span>{% endif %}</p>
+        {% endfor -%}
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Keyboard answers, matching the desktop build: y / n / r.
+    const answerForm = document.querySelector(".answer-row");
+    document.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "y" || key === "n") {
+        const button = answerForm.querySelector(key === "y" ? ".yes" : ".no");
+        if (button && !button.disabled) button.click();
+      } else if (key === "r") {
+        const restart = document.querySelector(".restart-row .secondary");
+        if (restart) restart.click();
+      }
+    });
+
+    // Keep the newest line of the transcript in view.
+    const log = document.getElementById("log");
+    log.scrollTop = log.scrollHeight;
+  </script>
+</body>
+</html>

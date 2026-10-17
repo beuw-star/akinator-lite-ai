@@ -1,0 +1,6 @@
+/* Palette custom properties, generated from theme.py (single source of truth). */
+:root {
+{%- for name, value in css.items() %}
+  {{ name }}: {{ value }};
+{%- endfor %}
+}
