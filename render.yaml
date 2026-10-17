@@ -1,0 +1,15 @@
+# Render Blueprint for Akinator Lite: The Superhero Genie.
+# Push this file to the repo root and choose "New > Blueprint" on Render,
+# or copy the build/start commands into a manually created Web Service.
+services:
+  - type: web
+    name: akinator-lite
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 30
+    healthCheckPath: /healthz
+    envVars:
+      # Signs the session cookie that carries the game state.
+      - key: SECRET_KEY
+        generateValue: true
